@@ -12,18 +12,18 @@ plugins {
 android {
     namespace = "com.kroegerama.myapp"
     compileSdk {
-        version = release(37) {
-            minorApiLevel = 2
+        version = release(libs.versions.android.compileSdk.get().toInt()) {
+            minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
         }
     }
 
     defaultConfig {
         applicationId = "com.kroegerama.myapp"
         minSdk {
-            version = release(27)
+            version = release(libs.versions.android.minSdk.get().toInt())
         }
         targetSdk {
-            version = release(37)
+            version = release(libs.versions.android.targetSdk.get().toInt())
         }
         versionCode = 1
         versionName = "0.9.0"
@@ -155,7 +155,7 @@ dependencies {
 }
 
 kotlin {
-    jvmToolchain(21)
+    jvmToolchain(libs.versions.jvm.toolchain.get().toInt())
     compilerOptions {
         optIn.addAll(
             "kotlin.uuid.ExperimentalUuidApi",

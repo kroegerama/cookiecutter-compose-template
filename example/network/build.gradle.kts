@@ -12,13 +12,13 @@ plugins {
 android {
     namespace = "com.kroegerama.myapp.api"
     compileSdk {
-        version = release(37) {
-            minorApiLevel = 2
+        version = release(libs.versions.android.compileSdk.get().toInt()) {
+            minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
         }
     }
     defaultConfig {
         minSdk {
-            version = release(27)
+            version = release(libs.versions.android.minSdk.get().toInt())
         }
     }
     compileOptions {
@@ -27,7 +27,7 @@ android {
 }
 
 kotlin {
-    jvmToolchain(21)
+    jvmToolchain(libs.versions.jvm.toolchain.get().toInt())
 }
 
 dependencies {

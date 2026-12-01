@@ -1,6 +1,11 @@
 [versions]
 agp = "9.5.3"
 kotlin = "2.4.21"
+android-compileSdk = "37"
+android-compileSdkMinor = "2"
+android-minSdk = "{{ cookiecutter.min_sdk }}"
+android-targetSdk = "37"
+jvm-toolchain = "21"
 androidx-activity = "1.13.0"
 androidx-concurrent = "1.3.0"
 androidx-core = "1.19.1"
