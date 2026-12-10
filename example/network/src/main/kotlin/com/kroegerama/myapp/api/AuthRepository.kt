@@ -21,6 +21,11 @@ object AuthRepository {
         ).right()
     }
 
+    suspend fun logout(): Either<CallException, Unit> {
+        // TODO replace with a real API call that ends the session and deactivates the restore keys of the user
+        return Unit.right()
+    }
+
     suspend fun getRestoreKeyCreationOptions(): Either<CallException, String> {
         // TODO replace with a real API call
         return """

@@ -20,6 +20,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation3.runtime.NavKey
 import com.kroegerama.kmp.kaiteki.compose.components.ButtonMedium
 import com.kroegerama.kmp.kaiteki.compose.components.ButtonSmall
+import {{ cookiecutter.namespace }}.api.AuthRepository
 import {{ cookiecutter.namespace }}.api.SessionStore
 import {{ cookiecutter.namespace }}.controller.ProgressController
 import {{ cookiecutter.namespace }}.ui.navigation.Navigator
@@ -117,6 +118,10 @@ class StartScreenViewModel @Inject constructor(
 
     fun performLogout() {
         viewModelScope.launch {
+            // best effort, the local logout must not depend on the server
+            progressController.loadWithProgress {
+                AuthRepository.logout()
+            }
             sessionStore.clearBearer()
         }
     }

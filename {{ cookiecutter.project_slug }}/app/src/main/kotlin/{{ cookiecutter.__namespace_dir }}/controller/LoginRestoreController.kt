@@ -9,6 +9,8 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.GetRestoreCredentialOption
 import androidx.credentials.RestoreCredential
+import androidx.credentials.exceptions.GetCredentialProviderConfigurationException
+import androidx.credentials.exceptions.GetCredentialUnsupportedException
 import androidx.credentials.exceptions.NoCredentialException
 import androidx.credentials.exceptions.restorecredential.E2eeUnavailableException
 import arrow.core.Either
@@ -62,7 +64,7 @@ class LoginRestoreController @Inject constructor(
     /**
      * Signs the user in with a transferred restore key. Does nothing after the first definitive result or login.
      *
-     * @param retryWithoutKey whether a missing key is not definitive, because it can still arrive
+     * @param retryWithoutKey whether a missing key or credential provider is not definitive, because it can still arrive
      */
     suspend fun restoreLogin(retryWithoutKey: Boolean = false) = withContext(Dispatchers.IO) {
         // checked before locking, so a launch with a session never waits for the key creation
@@ -72,7 +74,13 @@ class LoginRestoreController @Inject constructor(
             val definitive = signInWithKey().fold(
                 ifLeft = { error ->
                     logError(error)
-                    error is NoCredentialException && !retryWithoutKey
+                    when (error) {
+                        is NoCredentialException,
+                        is GetCredentialUnsupportedException,
+                        is GetCredentialProviderConfigurationException -> !retryWithoutKey
+
+                        else -> false
+                    }
                 },
                 ifRight = { true }
             )
