@@ -23,7 +23,7 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v6
-      - run: ./gradlew :app:assembleDebug :app:assembleRelease testDebugUnitTest
+      - run: ./gradlew :app:assembleDebug :app:assembleRelease testDebugUnitTest lintDebug
 
   template:
     runs-on: ubuntu-latest

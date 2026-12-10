@@ -109,6 +109,8 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.concurrent.futures)
     implementation(libs.androidx.core)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services.auth)
     implementation(libs.androidx.window)
     implementation(libs.androidx.window.core)
     implementation(libs.kotlinx.coroutines.android)
@@ -158,12 +160,7 @@ kotlin {
     jvmToolchain(libs.versions.jvm.toolchain.get().toInt())
     compilerOptions {
         optIn.addAll(
-            "kotlin.uuid.ExperimentalUuidApi",
-            "kotlin.time.ExperimentalTime",
-            "kotlinx.coroutines.FlowPreview",
             "kotlinx.coroutines.ExperimentalCoroutinesApi",
-            "androidx.compose.ui.text.ExperimentalTextApi",
-            "androidx.compose.material3.ExperimentalMaterial3Api",
             "androidx.compose.material3.ExperimentalMaterial3ExpressiveApi"
         )
     }

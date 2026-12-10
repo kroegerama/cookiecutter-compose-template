@@ -21,6 +21,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation3.runtime.NavKey
 import coil3.compose.SubcomposeAsyncImage
+import com.kroegerama.kmp.kaiteki.ExperimentalKaitekiApi
 import com.kroegerama.kmp.kaiteki.compose.components.OutlinedButtonSmall
 import com.kroegerama.kmp.kaiteki.compose.feature.blurHash
 import {{ cookiecutter.namespace }}.ui.navigation.Navigator
@@ -45,7 +46,7 @@ data class ImageScreenActions(
     val onNavigateBack: () -> Unit = {},
 )
 
-@OptIn(ExperimentalMaterial3AdaptiveApi::class)
+@OptIn(ExperimentalMaterial3AdaptiveApi::class, ExperimentalKaitekiApi::class)
 @Composable
 private fun ImageScreenContent(
     actions: ImageScreenActions

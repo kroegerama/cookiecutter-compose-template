@@ -5,7 +5,8 @@ import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import com.kroegerama.myapp.api.ApiSetup
-import com.kroegerama.myapp.controller.LogoutHandler
+import com.kroegerama.myapp.controller.LoginRestoreController
+import com.kroegerama.myapp.controller.SessionHandler
 import dagger.Lazy
 import dagger.hilt.android.HiltAndroidApp
 import logcat.AndroidLogcatLogger
@@ -19,7 +20,10 @@ class App : Application(), SingletonImageLoader.Factory {
     lateinit var apiSetup: ApiSetup
 
     @Inject
-    lateinit var logoutHandler: LogoutHandler
+    lateinit var sessionHandler: SessionHandler
+
+    @Inject
+    lateinit var loginRestoreController: LoginRestoreController
 
     @Inject
     lateinit var currentActivityContext: CurrentActivityContext
@@ -34,7 +38,7 @@ class App : Application(), SingletonImageLoader.Factory {
             minPriority = LogPriority.VERBOSE
         )
         apiSetup.install()
-        logoutHandler.start()
+        sessionHandler.start()
         currentActivityContext.install()
     }
 

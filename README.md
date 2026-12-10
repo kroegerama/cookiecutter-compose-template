@@ -24,7 +24,7 @@ You will be prompted for:
 | App name           | `My App`                  | Display name of the app                                  |
 | Application ID     | `com.example.myapp`       | Lowercase, 3+ dot-separated segments                     |
 | Kotlin namespace   | `com.example.myapp`       | Lowercase, 2+ dot-separated segments, no Kotlin keywords |
-| Minimum SDK        | `27`                      | Must be between 21 and 36                                |
+| Minimum SDK        | `27`                      | Must be between 26 and 36                                |
 | Target folder name | _(derived from app name)_ | Folder where the project is generated                    |
 
 ## What's Included

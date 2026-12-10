@@ -18,9 +18,8 @@ case.
 
 ## 1. Persist the flag in its own store
 
-Do not put the flag into the existing app `DataStore` (`controller/DataStore.kt`). `LogoutHandler` clears that store whenever the session flow emits
-`false`, which includes every cold start while logged out. A user who finished onboarding, landed on the login screen and relaunched the app would see
-onboarding again.
+Do not put the flag into the existing app `DataStore` (`controller/DataStore.kt`). `SessionHandler` clears that store on logout, so a user who logs out
+would see onboarding again.
 
 Create `controller/OnboardingStore.kt` with a separate preferences file that survives logout:
 
@@ -61,7 +60,7 @@ class OnboardingStore @Inject constructor(
 
 `MainActivityViewModel` currently exposes `loggedIn: StateFlow<Boolean?>`, and `MainActivity.fromSplash` keeps the splash screen visible until it is
 non-null. The login back stack picks its start key from the onboarding flag, so the flag has to be part of that same gate. Replace `loggedIn` with a
-combined state:
+combined state and keep the login restore in front of it, so a transferred login skips onboarding:
 
 ```kotlin
 data class StartState(
@@ -70,11 +69,18 @@ data class StartState(
 )
 
 // null = not yet loaded; the splash screen stays visible until it resolves
-val startState: StateFlow<StartState?> = combine(
-    sessionStore.loggedInFlow,
-    onboardingStore.completedFlow,
-    ::StartState
-).stateIn(
+val startState: StateFlow<StartState?> = flow {
+    withTimeoutOrNull(RestoreTimeout) {
+        loginRestoreController.restoreLogin()
+    }
+    emitAll(
+        combine(
+            sessionStore.loggedInFlow,
+            onboardingStore.completedFlow,
+            ::StartState
+        )
+    )
+}.stateIn(
     scope = viewModelScope,
     started = SharingStarted.Eagerly,
     initialValue = null

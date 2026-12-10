@@ -21,7 +21,6 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.runtime.result.rememberResultEventBusNavEntryDecorator
 import androidx.navigation3.runtime.serialization.NavKeySerializer
-import androidx.savedstate.compose.serialization.serializers.MutableStateSerializer
 
 @Composable
 fun rememberNavigationState(
@@ -31,7 +30,7 @@ fun rememberNavigationState(
 
     val topLevelRoute = rememberSerializable(
         startRoute, topLevelRoutes,
-        serializer = MutableStateSerializer(NavKeySerializer())
+        stateSerializer = NavKeySerializer()
     ) {
         mutableStateOf(startRoute)
     }
@@ -67,11 +66,11 @@ class NavigationState(
 fun NavigationState.toEntries(
     entryProvider: (NavKey) -> NavEntry<NavKey>
 ): SnapshotStateList<NavEntry<NavKey>> {
-    val providers: Map<NavKey, ViewModelStoreProvider> = backStacks.mapValues { (key, _) ->
+    val providers: Map<NavKey, ViewModelStoreProvider> = backStacks.mapValues { (val key) ->
         rememberViewModelStoreProvider(key = key)
     }
 
-    val decoratedEntries = backStacks.mapValues { (key, stack) ->
+    val decoratedEntries = backStacks.mapValues { [key, stack] ->
         val decorators: List<NavEntryDecorator<NavKey>> = listOf(
             rememberSaveableStateHolderNavEntryDecorator(),
             rememberResultEventBusNavEntryDecorator(),

@@ -20,7 +20,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import logcat.logcat
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -49,12 +48,21 @@ class SessionStore @Inject constructor(
 
     suspend fun getBearer(): BearerTokens? = bearerFlow.first()
 
-    suspend fun updateBearer(sessionData: LocalSessionData): BearerTokens {
-        logcat { sessionData.toString() }
+    /**
+     * Stores the tokens of a new or refreshed session.
+     *
+     * @return the stored tokens, or null if [oldRefreshToken] is set, but no longer the stored refresh token
+     */
+    suspend fun updateBearer(sessionData: LocalSessionData, oldRefreshToken: String? = null): BearerTokens? {
+        var accepted = false
         dataStore.edit { preferences ->
-            preferences[KEY_SESSION] = sessionData.sessionToken
-            preferences[KEY_REFRESH] = sessionData.refreshToken
+            accepted = oldRefreshToken == null || preferences[KEY_REFRESH] == oldRefreshToken
+            if (accepted) {
+                preferences[KEY_SESSION] = sessionData.sessionToken
+                preferences[KEY_REFRESH] = sessionData.refreshToken
+            }
         }
+        if (!accepted) return null
         return BearerTokens(
             accessToken = sessionData.sessionToken,
             refreshToken = sessionData.refreshToken

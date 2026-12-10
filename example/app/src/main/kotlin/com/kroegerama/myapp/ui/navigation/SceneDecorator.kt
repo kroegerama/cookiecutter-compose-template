@@ -1,5 +1,6 @@
 package com.kroegerama.myapp.ui.navigation
 
+import androidx.compose.animation.EnterExitState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -11,6 +12,7 @@ import androidx.navigation3.runtime.get
 import androidx.navigation3.scene.Scene
 import androidx.navigation3.scene.SceneDecoratorStrategy
 import androidx.navigation3.scene.SceneDecoratorStrategyScope
+import androidx.navigation3.ui.LocalNavAnimatedContentScope
 
 class SceneDecorator<T : Any>(
     private val onShowNavigationSuite: suspend (Boolean) -> Unit
@@ -23,21 +25,23 @@ class SceneDecorator<T : Any>(
     }
 }
 
-class SceneDecoratorScene<T : Any>(
-    scene: Scene<T>,
-    onShowNavigationSuite: suspend (Boolean) -> Unit
+data class SceneDecoratorScene<T : Any>(
+    private val scene: Scene<T>,
+    private val onShowNavigationSuite: suspend (Boolean) -> Unit
 ) : Scene<T> {
     override val key: Any = scene::class to scene.key
     override val entries: List<NavEntry<T>> = scene.entries
     override val previousEntries: List<NavEntry<T>> = scene.previousEntries
     override val metadata: Map<String, Any> = scene.metadata
 
-    private val lastShowNavigationSuiteEntry = entries.findLast { it.metadata[ShowNavigationSuiteKey] != null }
+    private val showNavigationSuite = entries.lastOrNull()?.metadata[ShowNavigationSuiteKey] != false
 
     override val content: @Composable (() -> Unit) = {
-        LaunchedEffect(lastShowNavigationSuiteEntry) {
-            val show = lastShowNavigationSuiteEntry?.metadata[ShowNavigationSuiteKey] != false
-            onShowNavigationSuite(show)
+        val isTarget = LocalNavAnimatedContentScope.current.transition.targetState == EnterExitState.Visible
+        LaunchedEffect(showNavigationSuite, isTarget) {
+            if (isTarget) {
+                onShowNavigationSuite(showNavigationSuite)
+            }
         }
         scene.content()
     }

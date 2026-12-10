@@ -7,6 +7,7 @@ import arrow.core.getOrElse
 import com.chuckerteam.chucker.api.ChuckerInterceptor
 import com.kroegerama.kmp.kaiteki.formatting.asHumanReadableBytes
 import com.kroegerama.myapp.api.model.ApiConfig
+import com.kroegerama.openapi.kmp.gen.companion.HttpCallException
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
@@ -20,6 +21,7 @@ import io.ktor.client.plugins.auth.providers.RefreshTokensParams
 import io.ktor.client.plugins.auth.providers.bearer
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.request.HttpRequest
+import io.ktor.http.HttpStatusCode
 import logcat.asLog
 import logcat.logcat
 import okhttp3.Cache
@@ -44,10 +46,10 @@ class ApiSetup @Inject constructor(
         ) {
             defaultRequest {
                 headers {
-                    append("app-version", apiConfig.versionName)
-                    append("app-version-code", apiConfig.versionCode.toString())
-                    append("app-id", apiConfig.applicationId)
-                    append("device-os-release", Build.VERSION.RELEASE)
+                    append("App-Version", apiConfig.versionName)
+                    append("App-Version-Code", apiConfig.versionCode.toString())
+                    append("App-Id", apiConfig.applicationId)
+                    append("Device-Os-Release", Build.VERSION.RELEASE)
                 }
             }
             install(Auth) {
@@ -99,12 +101,14 @@ class ApiSetup @Inject constructor(
             refreshToken = refreshToken
         ) {
             markAsRefreshTokenRequest()
-        }.getOrElse {
-            logcat { "refresh error $it" }
-            sessionStore.clearBearer()
+        }.getOrElse { error ->
+            logcat { "refresh error $error" }
+            if (error is HttpCallException && error.raw.status in REFRESH_REJECTED) {
+                sessionStore.clearBearer()
+            }
             return null
-        }.data
-        return sessionStore.updateBearer(sessionData)
+        }
+        return sessionStore.updateBearer(sessionData, oldRefreshToken = refreshToken)
     }
 
     private fun diskCacheSize(cacheDir: File): Long = try {
@@ -122,5 +126,6 @@ class ApiSetup @Inject constructor(
     companion object {
         private const val MIN_SIZE = 16L * 1024 * 1024
         private const val MAX_SIZE = 256L * 1024 * 1024
+        private val REFRESH_REJECTED = setOf(HttpStatusCode.BadRequest, HttpStatusCode.Unauthorized)
     }
 }

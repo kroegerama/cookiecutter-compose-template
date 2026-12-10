@@ -26,6 +26,6 @@ for segment in namespace.split("."):
         print(f"ERROR: Namespace segment '{segment}' is a Kotlin keyword.")
         sys.exit(1)
 
-if not (21 <= min_sdk <= 36):
-    print(f"ERROR: minSdk {min_sdk} is out of range (21–36).")
+if not (26 <= min_sdk <= 36):
+    print(f"ERROR: minSdk {min_sdk} is out of range (26-36).")
     sys.exit(1)
