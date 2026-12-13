@@ -11,6 +11,13 @@ import javax.inject.Singleton
  * Context that points at [MainActivity] while one exists and at the application otherwise.
  * Safe to hold in singletons and ViewModels; hand it to APIs that need an Activity context, such as Credential Manager.
  * The application fallback only prevents leaks, calls that need an Activity fail while no [MainActivity] is alive.
+ *
+ * ```kotlin
+ * val response = CredentialManager.create(activityContext).getCredential(
+ *     context = activityContext,
+ *     request = GetCredentialRequest(listOf(GetPublicKeyCredentialOption(requestJson)))
+ * )
+ * ```
  */
 @Singleton
 class CurrentActivityContext @Inject constructor(
