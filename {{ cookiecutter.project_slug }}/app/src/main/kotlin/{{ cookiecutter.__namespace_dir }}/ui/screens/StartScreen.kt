@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
@@ -20,6 +21,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation3.runtime.NavKey
 import com.kroegerama.kmp.kaiteki.compose.components.ButtonMedium
 import com.kroegerama.kmp.kaiteki.compose.components.ButtonSmall
+import {{ cookiecutter.namespace }}.R
 import {{ cookiecutter.namespace }}.api.AuthRepository
 import {{ cookiecutter.namespace }}.api.SessionStore
 import {{ cookiecutter.namespace }}.controller.ProgressController
@@ -79,6 +81,11 @@ private fun StartScreenContent(
             Text(
                 text = uiState.greeting,
                 style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(MaterialTheme.dimensions.small)
+            )
+            Text(
+                text = "Commit: ${stringResource(R.string.git_commit)}",
+                style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(MaterialTheme.dimensions.small)
             )
             ButtonMedium(

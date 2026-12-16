@@ -15,7 +15,6 @@ import androidx.annotation.RequiresApi
 import androidx.lifecycle.lifecycleScope
 import androidx.window.core.layout.WindowSizeClass
 import androidx.window.layout.WindowMetricsCalculator
-import androidx.window.layout.adapter.computeWindowSizeClass
 import com.kroegerama.myapp.ui.MainActivityContent
 import com.kroegerama.myapp.ui.MainActivityViewModel
 import com.kroegerama.myapp.ui.theme.NavigationBarStyle
@@ -24,6 +23,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import java.time.Instant
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.min
 import kotlin.time.Duration.Companion.seconds
 
 @AndroidEntryPoint
@@ -72,7 +72,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun addConfigurationChangedViewHook() {
-        // see https://developer.android.com/develop/ui/compose/quick-guides/content/restrict-app-orientation-on-phones#override_app_manifest
+        // see https://developer.android.com/develop/adaptive-apps/cookbook/orientation-restriction
         val container = findViewById<ViewGroup>(android.R.id.content)
 
         container.addView(object : View(this) {
@@ -85,15 +85,11 @@ class MainActivity : ComponentActivity() {
 
     private fun updateOrientation() {
         val metrics = WindowMetricsCalculator.getOrCreate().computeMaximumWindowMetrics(this)
-        val windowSizeClass = WindowSizeClass.BREAKPOINTS_V2.computeWindowSizeClass(metrics)
-        // opinionated default: compact (phone-sized) windows are locked to portrait
-        requestedOrientation = when {
-            windowSizeClass.isAtLeastBreakpoint(
-                widthDpBreakpoint = WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND,
-                heightDpBreakpoint = WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND
-            ) -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-
-            else -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        // opinionated default: phone-sized displays are locked to portrait
+        requestedOrientation = if (min(metrics.widthDp, metrics.heightDp) >= WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND) {
+            ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        } else {
+            ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         }
     }
 }

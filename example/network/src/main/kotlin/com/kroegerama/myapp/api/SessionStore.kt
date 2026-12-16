@@ -11,8 +11,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.kroegerama.kmp.kaiteki.datastore.flow
 import dagger.hilt.android.qualifiers.ApplicationContext
 import com.kroegerama.myapp.api.model.LocalSessionData
-import io.ktor.client.plugins.auth.authProvider
-import io.ktor.client.plugins.auth.providers.BearerAuthProvider
+import io.ktor.client.plugins.auth.clearAuthTokens
 import io.ktor.client.plugins.auth.providers.BearerTokens
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
@@ -77,7 +76,7 @@ class SessionStore @Inject constructor(
                 preferences.remove(KEY_SESSION)
                 preferences.remove(KEY_REFRESH)
             }
-            Api.client.authProvider<BearerAuthProvider>()?.clearToken()
+            Api.client.clearAuthTokens()
         }
     }
 

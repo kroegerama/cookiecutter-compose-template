@@ -2,24 +2,26 @@ package com.kroegerama.myapp.ui.theme
 
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.dp
 import androidx.navigation3.scene.Scene
 import androidx.navigationevent.NavigationEvent
 
-/** Shared-axis slide distance (Material token value ). */
-private val SlideDistance = 30.dp
+// Values of material3 HorizontalSharedAxisNavigationTransitions (1.6.0-alpha01).
+private const val SlideFraction = 0.2f
+private const val PredictiveBackScale = 0.85f
+private const val PivotFractionXRightEdge = 0.5f
+private const val PivotFractionXDefault = 0.9f
+private val FadeSpec = tween<Float>(durationMillis = 90, delayMillis = 50, easing = LinearEasing)
 
 @Immutable
 class NavigationTransitionSpecs<T : Any>(
@@ -30,44 +32,33 @@ class NavigationTransitionSpecs<T : Any>(
 
 @Composable
 fun <T : Any> rememberNavigationTransitionSpecs(): NavigationTransitionSpecs<T> {
-    val motion = MaterialTheme.motionScheme
-    val slidePx = with(LocalDensity.current) { SlideDistance.roundToPx() }
-
-    return remember(motion, slidePx) {
-        val spatial = motion.defaultSpatialSpec<IntOffset>()
-        val spatialFloat = motion.defaultSpatialSpec<Float>()
-        val effects = motion.defaultEffectsSpec<Float>()
-
+    return remember {
         NavigationTransitionSpecs(
             push = {
                 ContentTransform(
-                    targetContentEnter = slideInHorizontally(spatial) { slidePx } + fadeIn(effects),
-                    initialContentExit = slideOutHorizontally(spatial) { -slidePx } + fadeOut(effects)
+                    targetContentEnter = slideInHorizontally { (it * SlideFraction).toInt() } + fadeIn(FadeSpec),
+                    initialContentExit = slideOutHorizontally { (-it * SlideFraction).toInt() } + fadeOut(FadeSpec)
                 )
             },
             pop = {
                 ContentTransform(
-                    targetContentEnter = slideInHorizontally(spatial) { -slidePx } + fadeIn(effects),
-                    initialContentExit = slideOutHorizontally(spatial) { slidePx } + fadeOut(effects)
+                    targetContentEnter = slideInHorizontally { (-it * SlideFraction).toInt() } + fadeIn(FadeSpec),
+                    initialContentExit = slideOutHorizontally { (it * SlideFraction).toInt() } + fadeOut(FadeSpec)
                 )
             },
             predictivePop = { edge ->
-                val enter = slideInHorizontally(spatial) { -slidePx } + fadeIn(effects)
+                val enter = slideInHorizontally { (-it * SlideFraction).toInt() } + fadeIn(FadeSpec)
                 val exit = when (edge) {
-                    NavigationEvent.EDGE_LEFT -> scaleOut(
-                        animationSpec = spatialFloat,
-                        targetScale = 0.9f,
-                        transformOrigin = TransformOrigin(1f, 0.5f),
-                    ) + fadeOut(effects)
-
-                    NavigationEvent.EDGE_RIGHT -> scaleOut(
-                        animationSpec = spatialFloat,
-                        targetScale = 0.9f,
-                        transformOrigin = TransformOrigin(0.5f, 0.5f),
-                    ) + fadeOut(effects)
+                    NavigationEvent.EDGE_LEFT, NavigationEvent.EDGE_RIGHT -> scaleOut(
+                        targetScale = PredictiveBackScale,
+                        transformOrigin = TransformOrigin(
+                            pivotFractionX = if (edge == NavigationEvent.EDGE_RIGHT) PivotFractionXRightEdge else PivotFractionXDefault,
+                            pivotFractionY = 0.5f,
+                        ),
+                    ) + fadeOut(FadeSpec)
 
                     // 3-button back: same as regular pop exit
-                    else -> slideOutHorizontally(spatial) { slidePx } + fadeOut(effects)
+                    else -> slideOutHorizontally { (it * SlideFraction).toInt() } + fadeOut(FadeSpec)
                 }
                 ContentTransform(
                     targetContentEnter = enter,

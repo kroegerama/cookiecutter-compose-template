@@ -1,4 +1,5 @@
 import com.android.build.api.variant.ResValue
+import java.io.ByteArrayOutputStream
 
 plugins {
     alias(libs.plugins.android.application)
@@ -75,14 +76,27 @@ android {
     }
 }
 
+val gitCommit = providers.of(GitCommitValueSource::class) {
+    parameters.workingDir = layout.projectDirectory
+}
+
 androidComponents {
     onVariants { variant ->
         val output = variant.outputs.single()
+        val resValueComment = "Value from variant: ${variant.name}"
+
         val versionStringKey = variant.makeResValueKey("string", "app_version")
         val versionStringProvider = output.versionName.zip(output.versionCode) { versionName, versionCode ->
-            ResValue("$versionName ($versionCode)", "Value from variant: ${variant.name}")
+            ResValue("$versionName ($versionCode)", resValueComment)
         }
+
+        val gitCommitKey = variant.makeResValueKey("string", "git_commit")
+        val gitCommitProvider = gitCommit.map { commit ->
+            ResValue(commit, resValueComment)
+        }
+
         variant.resValues.put(versionStringKey, versionStringProvider)
+        variant.resValues.put(gitCommitKey, gitCommitProvider)
     }
 }
 
@@ -172,4 +186,27 @@ composeCompiler {
     stabilityConfigurationFiles.addAll(
         layout.projectDirectory.file("compose_stability.conf")
     )
+}
+
+abstract class GitCommitValueSource @Inject constructor(
+    private val execOperations: ExecOperations
+) : ValueSource<String, GitCommitValueSource.Parameters> {
+
+    interface Parameters : ValueSourceParameters {
+        val workingDir: DirectoryProperty
+    }
+
+    override fun obtain(): String {
+        val output = ByteArrayOutputStream()
+        val hash = runCatching {
+            execOperations.exec {
+                workingDir(parameters.workingDir)
+                commandLine("git", "rev-parse", "--short", "HEAD")
+                standardOutput = output
+                errorOutput = ByteArrayOutputStream()
+            }
+            output.toString().trim()
+        }.getOrNull()
+        return hash?.takeIf { it.isNotEmpty() } ?: "no-git"
+    }
 }
